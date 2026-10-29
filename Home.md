@@ -33,7 +33,7 @@ kernel's `/proc` and character-device interfaces.
 | Top button (keypad row 0) | evdev `chumby-button` (`KEY_ENTER`) | `gpio-keys-polled` | yes |
 | Backlight (PWM on PE5) | `/sys/class/backlight/pwm-backlight` | `pwm-backlight` + `pwm-imx1` | yes: PWM sample register per level |
 | Accelerometer (Kionix, on CSPI1) | IIO `kxp74` | new | yes: three axes against set values |
-| USB host (3 ports) | USB core | `imx21-hcd`, newly registered | root hub registers with 3 ports |
+| USB host (3 ports) | USB core | `imx21-hcd`, newly registered | yes: a USB stick reads and writes byte-exact |
 | Panel 320x240 16 bpp | fbdev | `imxfb` | yes: screenshot |
 
 The kernel patches are a 7-patch series against `v5.9.16`, listed on the

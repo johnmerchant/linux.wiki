@@ -27,7 +27,7 @@ qemu-system-arm -M chumby-classic,audiodev=snd0 \
 | Backlight | `brightness` 100/50/10/1/0, then read PWMC/PWMS/PWMP | PWMS = PWMP × b / 100, and 0 disables the PWM |
 | Audio | an 8 s 400 Hz square wave (8 kHz U8 mono) through OSS `/dev/dsp` | 8.0 s of a ~400 Hz tone captured, playback takes 8 s, speaker unmuted only while playing |
 | Panel | screenshot | 320x240, correct colours |
-| USB | probe | root hub with 3 ports |
+| USB host | a 4 MiB `usb-storage` stick with a known pattern: enumerate, `md5sum /dev/sda`, write a block from the guest | enumerates as `sda`, reads back byte for byte, and the write lands in the image on the host |
 
 Notes:
 - busybox `od` can't read an evdev node directly ("read error"). Capture
@@ -51,6 +51,20 @@ Each of these would also have broken real hardware:
 4. **USB host never probed**, because of a missing NULL-con_id clock lookup
    for `imx21-hcd`. The backlight didn't probe either: without "full
    constraints", a non-DT regulator lookup can't fall back to a dummy.
+
+## QEMU fixes for the USB host model
+
+Linux 5.9's `imx21-hcd` needed two changes to the machine's USB host model
+(`hw/usb/hcd-imx21.c`). Both were handed to the qemu-chumby maintainer:
+
+1. An `ETDDMACHANLCLR` write also clears that ETD's `ETDDMAEN` bit. The
+   driver sets `ETDDMAEN` by read-modify-write, and the model's
+   toggle-on-1 semantics turned a stale enable off, so IN data went to
+   DMEM instead of memory.
+2. Control, bulk and interrupt ETDs start on the next 1 ms frame. The
+   driver enables the next control stage from its interrupt handler, then
+   acknowledges the interrupt status it read on entry. A transfer that
+   completed synchronously had its done interrupt wiped.
 
 ## Not covered by the emulator
 
